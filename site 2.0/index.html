@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loja VP</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #000;
+  color: #fff;
+  display: flex;
+}
+
+header {
+  position: fixed;
+  width: 100%;
+  padding: 20px 40px;
+  background: #111;
+  box-shadow: 0 2px 10px rgba(255,255,255,0.05);
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.products {
+  margin-top: 100px;
+  padding: 40px;
+  width: 70%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+}
+
+.card {
+  background: #1a1a1a;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(255,255,255,0.05);
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  background: #222;
+}
+
+.price {
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #00ff88;
+}
+
+button {
+  padding: 10px 15px;
+  border: none;
+  background: #00ff88;
+  color: black;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  opacity: 0.8;
+}
+
+/* Carrinho */
+.cart {
+  width: 30%;
+  background: #1a1a1a;
+  padding: 30px;
+  box-shadow: -2px 0 10px rgba(255,255,255,0.05);
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.cart h2 {
+  margin-top: 60px;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.qty {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.total {
+  margin-top: 20px;
+  font-weight: bold;
+  font-size: 18px;
+  color: #00ff88;
+}
+
+.total-vp {
+  margin-top: 10px;
+  font-weight: bold;
+  font-size: 16px;
+  color: #fff;
+}
+</style>
+</head>
+
+<body>
+
+<header>Loja Oficial VP</header>
+
+<div class="products" id="productList"></div>
+
+<div class="cart">
+  <h2>🛒 Carrinho</h2>
+  <div id="cartItems"></div>
+  <div class="total">Total: R$ <span id="total">0.00</span></div>
+  <div class="total-vp">Total de VP: <span id="totalVP">0</span> VP</div>
+</div>
+
+<script>
+const products = [
+  { id: 1, name: "475 VP", vp: 475, price: 18.90 },
+  { id: 2, name: "1000 VP", vp: 1000, price: 38.90 },
+  { id: 3, name: "2050 VP", vp: 2050, price: 75.90 },
+  { id: 4, name: "3650 VP", vp: 3650, price: 132.90 },
+  { id: 5, name: "5350 VP", vp: 5350, price: 189.90 },
+  { id: 6, name: "11000 VP", vp: 11000, price: 379.90 }
+];
+
+let cart = [];
+
+const productList = document.getElementById("productList");
+const cartItems = document.getElementById("cartItems");
+const totalElement = document.getElementById("total");
+const totalVPElement = document.getElementById("totalVP");
+
+function renderProducts() {
+  products.forEach(product => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <h3>${product.name}</h3>
+      <div class="price">R$ ${product.price.toFixed(2)}</div>
+      <button onclick="addToCart(${product.id})">Adicionar</button>
+    `;
+    productList.appendChild(card);
+  });
+}
+
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const existing = cart.find(item => item.id === id);
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({ ...product, quantity: 1 });
+  }
+
+  renderCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(item => item.id !== id);
+  renderCart();
+}
+
+function renderCart() {
+  cartItems.innerHTML = "";
+  let total = 0;
+  let totalVP = 0;
+
+  cart.forEach(item => {
+    total += item.price * item.quantity;
+    totalVP += item.vp * item.quantity;
+
+    const div = document.createElement("div");
+    div.className = "cart-item";
+    div.innerHTML = `
+      <div>
+        ${item.name}
+        <div class="qty">Qtd: ${item.quantity}</div>
+      </div>
+      <div>
+        R$ ${(item.price * item.quantity).toFixed(2)}
+        <button onclick="removeFromCart(${item.id})">X</button>
+      </div>
+    `;
+    cartItems.appendChild(div);
+  });
+
+  totalElement.textContent = total.toFixed(2);
+  totalVPElement.textContent = totalVP;
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>
